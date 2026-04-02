@@ -3,7 +3,7 @@
 import requests
 
 # ✅ Step 1: Replace with your OpenRouter free API key
-API_KEY = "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"
+API_KEY = ""
 
 def generate_suggestion(patient_description: str):
     prompt = f"""
