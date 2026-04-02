@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Classifier</title>
+</head>
+<body>
+
+<h1>📸 Abnormal vs Normal Classifier</h1>
+
+<form action="/predict" method="post" enctype="multipart/form-data">
+    <input type="file" name="image" required>
+    <button type="submit">Upload</button>
+</form>
+
+<h3>Camera</h3>
+<video id="video" width="300" autoplay></video>
+<button onclick="capture()">Capture</button>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream);
+
+function capture(){
+    const canvas = document.getElementById('canvas');
+    const video = document.getElementById('video');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video,0,0);
+
+    canvas.toBlob(blob=>{
+        let formData = new FormData();
+        formData.append('image', blob, 'capture.png');
+
+        fetch('/predict',{method:'POST',body:formData})
+        .then(res=>res.text())
+        .then(data=>document.body.innerHTML=data);
+    });
+}
+</script>
+
+{% if prediction %}
+<h2>Prediction: {{ prediction }}</h2>
+
+<img src="{{ image }}" width="200">
+
+<h3>Explainable AI</h3>
+<img src="{{ explanation }}" width="300">
+
+<h3>Suggestion</h3>
+<p>{{ suggestion }}</p>
+
+<h3>Performance</h3>
+<img src="/static/loss.png" width="300">
+<img src="/static/confusion_matrix.png" width="300">
+{% endif %}
+
+</body>
+</html>
